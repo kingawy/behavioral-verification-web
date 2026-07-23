@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureBank - System Bankowy</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <!-- EKRAN LOGOWANIA -->
+
+    <div id="login-screen">
+        <div class = "login-box">
+            <h2>SecureBank</h2>
+            <p>System bankowości elektronicznej</p>
+
+            <form onsubmit="event.preventDefault(); showApp();">
+                <div class="form-group">
+                    <label for="index">Login</label>
+                    <input type="text" class="input-field" id="index" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Hasło</label>
+                    <input type="password" id="password" required>
+                </div>
+
+                <button type="submit" class="btn-primary">Zaloguj się</button>
+
+            </form>
+        </div>
+    </div>
+
+    <!-- EKRAN APLIKACJI -->
+
+    <div id="main-app" class="hidden">
+
+        <!-- PASEK BOCZNY NAWIGACJA -->
+
+        <aside class="sidebar">
+            <div class="logo">SecureBank</div>
+            <nav>
+                <a id="nav-dashboard" class="nav-item active" onclick="switchView('dashboard')">Panel główny</a>
+                <a id="nav-transfer" class="nav-item" onclick="switchView('transfer')">Nowy przelew</a>
+                <a id="nav-history" class="nav-item" onclick="switchView('history')">Historia transakcji</a>
+                <a id="nav-messages" class="nav-item" onclick="switchView('messages')">Wiadomości</a>
+                <a id="nav-settings" class="nav-item" onclick="switchView('settings')">Ustawienia konta</a>
+
+            </nav>
+        </aside>
+
+        <!-- OBSZAR GŁÓWNY APLIKACJI -->
+
+        <div class="content-area">
+            <header>
+                <h2 class="welcome-title">Witaj w panelu głównym, <span id="user-index" class="welcome-username"> </span></h2>
+                <div class="user-info">
+                    <button class="btn-logout" onclick="logout()">Wyloguj się</button>
+                </div>
+            </header>
+
+            <!-- ZAKŁADKI APLIKACJI -->
+            <main>
+
+                <!-- ZAKŁADKA PANEL GŁÓWNY -->
+                <section id="view-dashboard" class="view">
+                    <div class="card account-card">
+                        <div class="card-header-actions">
+                            <p class="card-label">Dostępne środki</p>
+                        </div>
+                        <h1 class="balance-amount" id="dashboard-balance">13 543,80 PLN</h1>
+                        <p class="account-number">Konto osobiste: PL 12 3456 7890 1234 5678 9012 3456</p>
+
+                        <div class="dashboard-actions">
+                            <button id="toggle-details-button" class="btn-secondary" onclick="toggleAccountDetails()">Pokaż szczegóły konta</button>
+                            <button id="transfer-button" class="btn-secondary" onclick="switchView('transfer')">Wykonaj przelew</button>
+                        </div>
+                        <div id="account-details-panel" class="details-panel hidden">
+                            <hr>
+                            <p><strong>Typ konta:</strong> Konto osobiste Premium</p>
+                            <p><strong>Saldo:</strong> 13 543,80 PLN</p>
+                            <p><strong>Dostępne środki:</strong> 13 543,80 PLN</p>
+                            <p><strong>Data otwarcia konta:</strong> 15.03.2020
+                            <p><strong>Stan konta:</strong> Aktywne</p>
+                            <p><strong>Oprocentowanie:</strong> 1.5% w skali roku</p>
+                        </div>
+                    </div>
+
+                    <div class="card budget-card">
+                        <h3>Podsumowanie wydatków (Lipiec 2026)</h3>
+
+                        <div class="budget-summary">
+                            <div class="budget-text">
+                                <span>W tym miesiącu wydałeś: <strong>3 150,43 PLN</strong></span>
+                                <span class="budget-limit">Limit wydatków: 5 000,00 PLN</span>
+                            </div>
+                            <div class="progress-bar-bg">
+                                <div class="progress-bar-fill" style="width: 63%;"></div>
+                            </div>
+                            <div class="budget-metrics">
+                                <div class="budget-metric">
+                                    <span class="budget-metric-label">Wykorzystanie limitu</span>
+                                    <strong>63%</strong>
+                                </div>
+                                <div class="budget-metric">
+                                    <span class="budget-metric-label">Pozostało do limitu</span>
+                                    <strong>1 849,57 PLN</strong>
+                                </div>
+                                <div class="budget-metric">
+                                    <span class="budget-metric-label">Średnio dziennie</span>
+                                    <strong>101,63 PLN</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="section-divider">
+
+                        <div class="analytics-grid">
+                            <p class="chart-title">Wydatki w ostatnich miesiącach</p>
+                            <div class="bar-chart">
+
+                                <div class="bar-item" tabindex="0" aria-label="Marzec: 2 450,00 PLN wydatków">
+                                    <span class="bar-tooltip">2 450,00 PLN</span>
+                                    <div class="bar" style="height: 55%;"></div>
+                                    <span class="bar-label">Marzec</span>
+                                </div>
+
+                                <div class="bar-item" tabindex="0" aria-label="Kwiecień: 3 210,45 PLN wydatków">
+                                    <span class="bar-tooltip">3 210,45 PLN</span>
+                                    <div class="bar" style="height: 72%;"></div>
+                                    <span class="bar-label">Kwiecień</span>
+                                </div>
+
+                                <div class="bar-item" tabindex="0" aria-label="Maj: 2 956,67 PLN wydatków">
+                                    <span class="bar-tooltip">2 956,67 PLN</span>
+                                    <div class="bar" style="height: 67%;"></div>
+                                    <span class="bar-label">Maj</span>
+                                </div>
+
+                                <div class="bar-item" tabindex="0" aria-label="Czerwiec: 4 430,12 PLN wydatków">
+                                    <span class="bar-tooltip">4 430,12 PLN</span>
+                                    <div class="bar" style="height: 100%;"></div>
+                                    <span class="bar-label">Czerwiec</span>
+                                </div>
+
+                                <div class="bar-item active-bar" tabindex="0" aria-label="Lipiec: 3 150,43 PLN wydatków">
+                                    <span class="bar-tooltip">3 150,43 PLN</span>
+                                    <div class="bar" style="height: 63%;"></div>
+                                    <span class="bar-label">Lipiec</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3>Ostatnie transkacje</h3>
+                        <table class="transaction-table">
+                            <tbody>
+                                <tr>
+                                    <td>Wtorek, 14.07.2026</td>
+                                    <td>Stacja Paliw Shell</td>
+                                    <td class="amount-minus">-250,48 PLN</td>
+                                </tr>
+                                <tr>
+                                    <td>Poniedziałek, 13.07.2026</td>
+                                    <td>Anna Nowak</td>
+                                    <td class="amount-plus">+100,00 PLN</td>
+                                </tr>
+                                <tr>
+                                    <td>Piątek, 10.07.2026</td>
+                                    <td>Sklep Spożywczy ABC</td>
+                                    <td class="amount-minus">-75,54 PLN</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <button class="btn-primary" onclick="switchView('history')">Zobacz pełną historię</button>
+                    </div>
+                </section>
+
+                <!-- ZAKŁADKA NOWY PRZELEW -->
+                <section id="view-transfer" class="view hidden">
+                    <div class="card">
+                        <h3>Wykonaj przelew krajowy</h3>
+                        <form class="transfer-form" onsubmit="event.preventDefault(); alert('Przelew został zrealizowany!'); this.reset();">
+                            <div class="form-group">
+                                <label>Odbiorca</label>
+                                <input type="text" class="input-field" placeholder="Wpisz nazwę odbiorcy" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Numer rachunku</label>
+                                <input type="text" class="input-field" placeholder="PL 00 0000 0000 0000 0000 0000 0000" maxlength="32" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Szybki wybór kwoty:</label>
+                                <div class="quick-amounts">
+                                    <button type="button" class="quick-amount" onclick="document.getElementById('transfer-amount').value = 10.00;">10 PLN</button>
+                                    <button type="button" class="quick-amount" onclick="document.getElementById('transfer-amount').value = 20.00;">20 PLN</button>
+                                    <button type="button" class="quick-amount" onclick="document.getElementById('transfer-amount').value = 50.00;">50 PLN</button>
+                                    <button type="button" class="quick-amount" onclick="document.getElementById('transfer-amount').value = 100.00;">100 PLN</button>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Kwota</label>
+                                <input type="number" id="transfer-amount" class="input-field" step="0.01" placeholder="0,00 PLN" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Tytuł przelewu</label>
+                                <input type="text" class="input-field" placeholder="Wpisz tytuł przelewu" required>
+                            </div>
+                            <button type="submit" class="btn-primary">Wyślij przelew</button>
+                        </form>   
+                    </div>
+                </section>
+
+                <!-- ZAKŁADKA HISTORIA TRANSAKCJI -->
+                <section id="view-history" class="view hidden">
+                    <div class="card">
+                        <h3>Historia transakcji</h3>
+                        <div class="filter-bar">
+                            <input type="text" id='search-input' class="input-field" placeholder="Szukaj odbiorcy lub tytułu..." style="flex: 2;" oninput="filterTransactions()">
+                            <select id="type-filter"class="input-field" style="flex: 1;" onchange="filterTransactions()">
+                                <option value="all">Wszystkie transakcje</option>
+                                <option value="received">Otrzymane</option>
+                                <option value="sent">Wysłane</option>
+                            </select>
+                            <select id="period-filter" class="input-field" style="flex: 1;" onchange="togglePeriodFilter(this.value); filterTransactions();">
+                                <option value="current-month">Obecny miesiąc</option>
+                                <option value="previous-month">Poprzedni miesiąc</option>
+                                <option value="last-14-days">Ostatnie 14 dni</option>
+                                <option value="custom">Niestandardowy okres</option>
+                            </select>
+                        </div>
+
+                        <div id="custom-date-range" class="custom-date-range hidden">
+                            <div class="form-group">
+                                <label for="date-from">Od</label>
+                                <input type="date" id="date-from" class="input-field" onchange="filterTransactions()">
+                            </div>
+                            <div class="form-group">
+                                <label for="date-to">Do</label>
+                                <input type="date" id="date-to" class="input-field" onchange="filterTransactions()">
+                            </div>
+                        </div>
+                        <div class="table-container">
+                            <table class="transaction-table">
+                                <thead>
+                                    <tr>
+                                        <th>Data</th>
+                                        <th>Odbiorca / Nadawca</th>
+                                        <th>Tytuł</th>
+                                        <th>Kwota</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>2026-07-14</td>
+                                        <td>Stacja Paliw Shell</td>
+                                        <td>Opłata za paliwo</td>
+                                        <td class="amount-minus">-250,48 PLN</td>
+                                    </tr>
+                                    <tr>
+                                        <td>2026-07-13</td>
+                                        <td>Anna Nowak</td>
+                                        <td>Zwrot za kolację</td>
+                                        <td class="amount-plus">+100,00 PLN</td>
+                                    </tr>
+                                    <tr>
+                                        <td>2026-07-10</td>
+                                        <td>Sklep Spożywczy ABC</td>
+                                        <td>Zakupy spożywcze</td>
+                                        <td class="amount-minus">-75,54 PLN</td>
+                                    </tr>
+                                    <tr>
+                                        <td>2026-07-08</td>
+                                        <td>Restauracja Pizzeria</td>
+                                        <td>Kolacja</td>
+                                        <td class="amount-minus">-219,00 PLN</td>
+                                    </tr>
+                                    <tr>
+                                        <td>2026-07-09</td>
+                                        <td>Przelew przychodzący</td>
+                                        <td>Zwrot</td>
+                                        <td class="amount-plus">+359,99 PLN</td>
+                                    </tr>
+                                    <tr>
+                                        <td>2026-07-07</td>
+                                        <td>Żabka</td>
+                                        <td>Zakupy spożywcze</td>
+                                        <td class="amount-minus">-120,34 PLN</td>
+                                    </tr>
+                                     <tr>
+                                        <td>2026-07-06</td>
+                                        <td>Amazon</td>
+                                        <td>Zakup online</td>
+                                        <td class="amount-minus">-189,90 PLN</td>
+                                    </tr>
+                                    <tr>
+                                        <td>2026-07-05</td>
+                                        <td>Kino City</td>
+                                        <td>Bilet filmowy</td>
+                                        <td class="amount-minus">-42,00 PLN</td>
+                                    </tr>
+                                    <tr>
+                                        <td>2026-07-04</td>
+                                        <td>Zakład Fryzjerski</td>
+                                        <td>Usługa fryzjerska</td>
+                                        <td class="amount-minus">-85,00 PLN</td>
+                                    </tr>
+                                    <tr>
+                                        <td>2026-07-03</td>
+                                        <td>Jan Kowalski</td>
+                                        <td>Wspólny wyjazd</td>
+                                        <td class="amount-plus">+150,00 PLN</td>
+                                    </tr>
+                                    <tr>
+                                        <td>2026-07-02</td>
+                                        <td>Netflix</td>
+                                        <td>Subskrypcja</td>
+                                        <td class="amount-minus">-49,99 PLN</td>
+                                    </tr>
+                                    <tr>
+                                        <td>2026-07-01</td>
+                                        <td>Urząd Miasta</td>
+                                        <td>Opłata administracyjna</td>
+                                        <td class="amount-minus">-120,00 PLN</td>
+                                    </tr>
+                                    <tr>
+                                        <td>2026-06-30</td>
+                                        <td>Firma XYZ</td>
+                                        <td>Wynagrodzenie</td>
+                                        <td class="amount-plus">+5254,23 PLN</td>
+                                    </tr>
+                                    <tr>
+                                        <td>2026-06-29</td>
+                                        <td>PKP Intercity</td>
+                                        <td>Bilet kolejowy</td>
+                                        <td class="amount-minus">-89,50 PLN</td>
+                                    </tr>
+                                    <tr>
+                                        <td>2026-06-28</td>
+                                        <td>Apteka Medica</td>
+                                        <td>Zakup leków</td>
+                                        <td class="amount-minus">-36,20 PLN</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ZAKŁADKA WIADOMOŚCI -->
+
+                <section id="view-messages" class="view hidden">
+                    <div class="card">
+                        <h3>Centrum wiadomości</h3>
+                        <p style ="color: var(--text-muted); margin-bottom: 16px;">Skontaktuj się z bankiem lub sprawdź powiadomienia.</p>
+
+                        <div class="messages-section">
+                            <h4 class="section-subtitle">Wiadomości odebrane</h4>
+                            <div class="message-list">
+                                <div class="message-item unread" onclick="this.classList.remove('unread');alert('Temat: Weryfikacja konta\n\nTreść: Twój wniosek o zmianę limitów został rozpatrzony pozytywnie.');">
+                                    <div class="message-header">
+                                        <strong>Dział bezpieczeństwa</strong>
+                                        <span class="message-date">Dzisiaj, 10:15</span>
+                                    </div>
+                                    <p class="message-snippet">Weryfikacja konta: Twój wniosek o zmianę limitów...</p>
+                                </div>
+                                <div class="message-item" onclick="alert('Temat: Nowa oferta lokaty\n\nTreść: Zapoznaj się z nową ofertą oszczędnościową ze stałym oprocentowaniem!');">
+                                    <div class="message-header">
+                                        <strong>Bankowość osobista</strong>
+                                        <span class="message-date">12.07.2026</span>
+                                    </div>
+                                    <p class="message-snippet">Nowa oferta lokaty: Zapoznaj się z nową ofertą...</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="section-divider">
+                        <div class="messages-section">
+                            <h4 class="section-subtitle">Napisz nową wiadomość</h4>
+                            <form class="new-message-form" onsubmit="event.preventDefault(); alert('Wiadomość została wysłana!'); this.reset();">
+                                <div class="form-group">
+                                    <label for="message-subject">Temat wiadomości</label>
+                                    <input type="text" id="message-subject" class="input-field" placeholder="Wpisz temat wiadomości" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="message-content">Treść wiadomości</label>
+                                    <textarea id="message-content" class="input-field" rows="4" placeholder="Wpisz treść wiadomości..." style="resize: vertical;" required></textarea>
+                                </div>
+                                <button type="submit" class="btn-primary">Wyślij wiadomość</button>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ZAKŁADKA USTAWIENIA KONTA -->
+                <section id="view-settings" class="view hidden">
+                    <div class="card">
+                        <h3>Ustawienia konta</h3>
+                        <p style="color: var(--text-muted); margin-bottom: 16px;">Dostosuj preferencje bezpieczeństwa oraz limity transakcji.</p>
+                        
+                        <div class="setting-group">
+                            <h4>Edytuj dane użytkownika</h4>
+                            <form onsubmit="event.preventDefault(); alert('Dane użytkownika zostały zaktualizowane!');">
+                                <div class="form-group">
+                                    <label for="settings-email">Email</label>
+                                    <input type="email" id="settings-email" class="input-field" placeholder="Wpisz e-mail" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="settings-phone">Numer telefonu</label>
+                                    <input type="tel" id="settings-phone" class="input-field" placeholder="Wpisz numer telefonu" required>
+                                </div>
+                                <button type="submit" class="btn-secondary">Zapisz dane</button>
+                            </form>
+                        </div>
+
+                        <div class="setting-group">
+                            <h4>Zmiana hasła</h4>
+                            <form onsubmit="event.preventDefault(); alert('Hasło zostało zmienione!'); this.reset();">
+                                <div class="form-group">
+                                    <label for="current-password">Aktualne hasło</label>
+                                    <input type="password" id="current-password" class="input-field" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="new-password">Nowe hasło</label>
+                                    <input type="password" id="new-password" class="input-field" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="confirm-password">Potwierdź nowe hasło</label>
+                                    <input type="password" id="confirm-password" class="input-field" required>
+                                </div>
+                                <button type="submit" class="btn-secondary">Zmień hasło</button>
+                            </form>
+                        </div>
+
+                        <div class="setting-group">
+                            <h4>Limity</h4>
+
+                            <div class="limit-item">
+                                <label for="daily-transfer-limit">
+                                    Limit dzienny przelewów: 
+                                    <strong id="daily-transfer-value">5 000 PLN</strong>
+                                </label>
+                                <input type="range" id="daily-transfer-limit" min="500" max="20000" step="100" value="5000" class="range-slider"oninput="updateLimitValue('daily-transfer-limit', 'daily-transfer-value')">
+                            </div>
+                            <div class="limit-item">
+                                <label for="single-transfer-limit">
+                                    Limit jednorazowego przelewu: 
+                                    <strong id="single-transfer-value" class="limit-value">2 000 PLN</strong>
+                                </label>
+                                <input type="range" id="single-transfer-limit" min="100" max="10000" step="100" value="2000" class="range-slider" oninput="updateLimitValue('single-transfer-limit', 'single-transfer-value')">
+                            </div>
+                            <div class="limit-item">
+                                <label for="card-payment-limit">
+                                    Limit płatności kartą: 
+                                    <strong id="card-payment-value" class="limit-value">10 000 PLN</strong>
+                                </label>
+                                <input type="range" id="card-payment-limit" min="500" max="20000" step="100" value="10000" class="range-slider" oninput="updateLimitValue('card-payment-limit', 'card-payment-value')">
+                            </div>
+                        </div>
+
+                        <div class="setting-group">
+                            <h4>Bezpieczeństwo</h4>
+                            <div class="checkbox-list">
+                                <label class="checkbox-item">
+                                    <input type="checkbox" checked>
+                                    <span>Powiadomienia SMS o transakcjach</span>
+                                </label>
+                                <label class="checkbox-item">
+                                    <input type="checkbox" checked>
+                                    <span>Wymagaj dodatkowego potwierdzenia przy przelewach powyżej 2 000 PLN.</span>
+                                </label>
+                                <label class="checkbox-item">
+                                    <input type="checkbox">
+                                    <span>Weryfikacja biometryczna przelewów.</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+    
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+    
+</body>
+</html>
