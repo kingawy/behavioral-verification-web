@@ -1,15 +1,22 @@
 const SESSION_ID = 'ses_' + Date.now();
 
-function showApp() {
+async function showApp() {
         const userIndex = document.getElementById('index').value;
         const userSpan = document.getElementById('user-index');
         if (userSpan) {
            userSpan.innerText = userIndex;
+        } 
+        try {
+            await BehaviorCollector.start(userIndex, "normal");
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('main-app').classList.remove('hidden');
+            switchView('dashboard');
+        } catch (error) {
+            console.error("Nie udało się rozpocząć sesji:", error);
+            alert("Nie udało się rozpocząć sesji. Spróbuj ponownie.");
         }
 
-        document.getElementById('login-screen').classList.add('hidden');
-        document.getElementById('main-app').classList.remove('hidden');
-    switchView('dashboard');
+        
     }
 
     function switchView(viewName) {
@@ -109,7 +116,14 @@ function showApp() {
         document.getElementById(displayId).innerText = Number(val).toLocaleString() + ' PLN';
     }
 
-    function logout() {
+    async function logout() {
+        //zapisujemy i kończymy sesję w bazie
+        try {
+            await BehaviorCollector.stop();
+        } catch (error) {
+            console.error("Nie udało się zakończyć sesji:", error);
+        }
+
         const loginForm = document.querySelector('#login-screen form');
         if (loginForm) {
             loginForm.reset();
