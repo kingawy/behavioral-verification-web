@@ -1,4 +1,4 @@
-PRAGMA foreign_keys = ON; /* sprawdza czy sessions_id istnieją w tabeli  */
+PRAGMA foreign_keys = ON; /* sprawdza poprawność powiązań session_id między tabelami  */
 
 CREATE TABLE IF NOT EXISTS sessions (
     id INTEGER PRIMARY KEY AUTOINCREMENT, /* unikalny identyfikator sesji w bazie */
@@ -22,8 +22,8 @@ CREATE TABLE IF NOT EXISTS behavior_windows (
     flight_time_avg REAL, /* średni czas między puszczeniem a naciśnięciem klawisza w milisekundach */
     mouse_velocity_avg REAL, /* średnia prędkość ruchu myszki w pikselach na sekundę */
     click_interval_avg REAL, /* średni czas między kliknięciami w milisekundach */
-    navigation_interval_avg REAL, /* średni czas między zmianą widoków w milisekundach */
-    actions_count INTEGER NOT NULL DEFAULT 0, /* liczba akcji w oknie czasowym */
+    mouse_distance_avg REAL, /* średni dystans przemieszczenia myszki w pikselach */
+    click_counts INTEGER NOT NULL DEFAULT 0, /* liczba kliknięć w oknie czasowym */
 
     reconstruction_loss REAL,
     analysis_decision TEXT, /* późniejsza decyzja modelu */
