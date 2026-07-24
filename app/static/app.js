@@ -1,5 +1,23 @@
 const SESSION_ID = 'ses_' + Date.now();
 
+//czas trwania sesji eksperymentalnej (2 minuty = 120 000 ms)
+const EXPERIMENT_SESSION_DURATION_MS = 120000;
+let experimentSessionTimeoutID = null;
+
+function startExperimentSessionTimer() {
+    clearExperimentSessionTimer();
+    experimentSessionTimeoutID = window.setTimeout(async () => { console.log("Sesja została zakończona po 2 minutach."); 
+    await logout(); 
+    }, EXPERIMENT_SESSION_DURATION_MS);
+}
+
+function clearExperimentSessionTimer() {
+    if (experimentSessionTimeoutID !== null) {
+        window.clearTimeout(experimentSessionTimeoutID);
+        experimentSessionTimeoutID = null;
+    }
+}
+
 async function showApp() {
         const userIndex = document.getElementById('index').value;
         const userSpan = document.getElementById('user-index');
@@ -8,6 +26,7 @@ async function showApp() {
         } 
         try {
             await BehaviorCollector.start(userIndex, "normal");
+            startExperimentSessionTimer();
             document.getElementById('login-screen').classList.add('hidden');
             document.getElementById('main-app').classList.remove('hidden');
             switchView('dashboard');
@@ -118,6 +137,7 @@ async function showApp() {
 
     async function logout() {
         //zapisujemy i kończymy sesję w bazie
+        clearExperimentSessionTimer();
         try {
             await BehaviorCollector.stop();
         } catch (error) {
