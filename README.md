@@ -25,13 +25,16 @@ Obecnie wykonane są:
 
 - przykładowa aplikacja webowa przypominająca aplikację bankową,
 - frontend wykonany w HTML, CSS i JavaScript,
-- backend Flask,
-- baza danych SQLite,
-- obsługa sesji użytkownika,
+- backend Flask z endpointami API,
+- lokalna baza danych SQLite,
+- obsługa rozpoczęcia i zakończenia sesji użytkownika,
 - podział sesji na okna czasowe,
 - zbieranie rzeczywistych cech behawioralnych,
 - zapis wektorów cech do bazy danych,
-- automatyczne zakończenie sesji po określonym czasie.
+- automatyczne zakończenie sesji po określonym czasie,
+- zapis liczby próbek wykorzystanych do obliczenia średnich,
+- skrypt do analizy jakości danych,
+- skrypt do eksportu danych z SQLite do CSV,
 
 Model uczenia maszynowego nie jest jeszcze podłączony do aplikacji działającej na żywo.
 
@@ -171,11 +174,13 @@ Wartość może być obliczona, jeżeli w danym oknie wystąpiły przynajmniej d
 
 Jednostka: milisekundy.
 
-### `actions_count`
+### `click_counts`
 
-Liczba kliknięć wykonanych w danym oknie.
+Liczba kliknięć wykonanych w danym oknie czasowym.
 
-Obecnie nazwa `actions_count` oznacza wyłącznie liczbę kliknięć. W przyszłości może zostać zmieniona na `click_count`.
+Cecha opisuje intensywność korzystania z aplikacji.
+
+Jednostka: liczba kliknięć.
 
 ## Pola techniczne
 
@@ -197,6 +202,9 @@ session_id
 window_index
 window_started_at
 window_ended_at
+dwell_samples_count
+flight_samples_count
+mouse_samples_count
 ```
 
 ## Format danych
@@ -227,7 +235,10 @@ Przykładowe dane wysyłane do endpointu rozpoczynającego sesję:
   "mouse_velocity_avg": 318.5,
   "click_interval_avg": 1900.0,
   "mouse_distance_avg": 24.8,
-  "actions_count": 5
+  "click_counts": 5,
+  "dwell_samples_count": 18,
+  "flight_samples_count": 16,
+  "mouse_samples_count": 94
 }
 ```
 
@@ -329,12 +340,26 @@ python check_database.py
 
 Skrypt wyświetla zapisane sesje oraz okna behawioralne.
 
+## Analiza jakości danych
+
+Do analizy danych zapisanych w bazie służy skrypt:
+
+```text
+app/analyze_dataset.py
+```
+
+Uruchomienie z głownego folderu projektu:
+
+python aap\analyze_dataset,py
+
+
 ## Pliki ignorowane przez Git
 
 Do repozytorium nie powinny trafiać:
 
 - lokalna baza SQLite,
 - pliki tymczasowe SQLite,
+- wyeksportowane lokalne pliki CSV z danymi,
 - pliki `.env`,
 - foldery środowisk wirtualnych,
 - foldery `__pycache__`.
@@ -346,11 +371,13 @@ Planowane dalsze prace:
 1. uporządkowanie etykiet sesji,
 2. analiza jakości zebranych danych,
 3. przygotowanie ostatecznego scenariusza sesji,
-4. zebranie danych pilotażowych,
+4. analiza brakujących wartości i jakości pomiarów,
 5. przygotowanie danych do treningu,
-6. skalowanie cech,
-7. trening modelu Autoencoder,
-8. wyznaczenie progów błędu rekonstrukcji,
-9. integracja modelu z aplikacją,
-10. dodanie modułu decyzyjnego,
-11. przygotowanie kontenerów Docker.
+6. podział całych sesji na zbiory treningowy, walidacyjny i testowy,
+7. skalowanie cech,
+8. trening modelu Autoencoder na rzeczywistych danych,
+9. wyznaczenie progów błędu rekonstrukcji,
+10. ocena modelu na danych właściciela i innych osób,
+11. integracja modelu z aplikacją,
+12. implementacja modułu decyzyjnego,
+13. przygotowanie kontenerów Docker.

@@ -56,8 +56,20 @@ def save_window():
     missing_fields = [field for field in required_fields if data.get(field) is None]
     if missing_fields:
         return jsonify({"error": f"Brakujące pola: {', '.join(missing_fields)}"}), 400
+    data["dwell_samples_count"] = data.get("dwell_samples_count", 0)
+    data["flight_samples_count"] = data.get("flight_samples_count", 0)
+    data["mouse_samples_count"] = data.get("mouse_samples_count", 0)
     try:
+        data["dwell_samples_count"] = int(data["dwell_samples_count"])
+        data["flight_samples_count"] = int(data["flight_samples_count"])
+        data["mouse_samples_count"] = int(data["mouse_samples_count"])
+        if (data["dwell_samples_count"] < 0 or
+            data["flight_samples_count"] < 0 or
+            data["mouse_samples_count"] < 0):
+            return jsonify({"error": "Liczba próbek nie może być ujemna"}), 400
         save_behavior_window(data) #jeśli czegoś brakuje nie zapisujemy sesji tylko przekazujemt dane do database.py
+    except (TypeError, ValueError):
+        return jsonify({"error": "Nieprawidłowy format liczników próbek"}), 400
     except sqlite3.IntegrityError:
         return jsonify({"error": "Nie można zapisać okna."}), 409
     except Exception:

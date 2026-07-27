@@ -25,6 +25,10 @@ CREATE TABLE IF NOT EXISTS behavior_windows (
     mouse_distance_avg REAL, /* średni dystans przemieszczenia myszki w pikselach */
     click_counts INTEGER NOT NULL DEFAULT 0, /* liczba kliknięć w oknie czasowym */
 
+    dwell_samples_count INTEGER NOT NULL DEFAULT 0, /* liczba próbek dla średniego czasu przytrzymania klawisza */
+    flight_samples_count INTEGER NOT NULL DEFAULT 0, /* liczba próbek dla średniego czasu między puszczeniem a naciśnięciem klawisza */
+    mouse_samples_count INTEGER NOT NULL DEFAULT 0, /* liczba próbek dla średniej prędkości ruchu myszki */
+
     reconstruction_loss REAL,
     analysis_decision TEXT, /* późniejsza decyzja modelu */
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,

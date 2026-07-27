@@ -65,9 +65,12 @@ def save_behavior_window(data: dict[str, Any]) -> None:
                 mouse_velocity_avg,
                 click_interval_avg,
                 mouse_distance_avg,
-                click_counts
+                click_counts,
+                dwell_samples_count,
+                flight_samples_count,
+                mouse_samples_count
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 data["session_id"],
@@ -83,6 +86,9 @@ def save_behavior_window(data: dict[str, Any]) -> None:
                 data.get("mouse_distance_avg"),
 
                 data.get("click_counts", 0), #jeśli nie ma wartości, to zapisuje 0
+                data.get("dwell_samples_count", 0),
+                data.get("flight_samples_count", 0),
+                data.get("mouse_samples_count", 0),
             ),
         )
 

@@ -422,6 +422,45 @@ def main():
             f"{at_least_two_clicks}"
         )
 
+        # -----------------------------------------
+        # 8. LICZBA PRÓBEK POMIAROWYCH
+        # -----------------------------------------
+
+        print(
+            "\n8. Liczba próbek użytych "
+            "do obliczenia średnich:"
+        )
+
+        quality_columns = [
+            "dwell_samples_count",
+            "flight_samples_count",
+            "mouse_samples_count",
+        ]
+
+        for column in quality_columns:
+            statistics = connection.execute(
+                f"""
+                SELECT
+                    MIN({column}) AS min_value,
+                    MAX({column}) AS max_value,
+                    AVG({column}) AS avg_value
+                FROM behavior_windows
+                """
+            ).fetchone()
+
+            if statistics["avg_value"] is None:
+                print(
+                    f"  {column}: brak danych"
+                )
+                continue
+
+            print(
+                f"  {column}: "
+                f"min={statistics['min_value']}, "
+                f"max={statistics['max_value']}, "
+                f"avg={statistics['avg_value']:.2f}"
+            )
+
         print("\n" + "=" * 60)
         print("Analiza zakończona.")
         print("=" * 60)
