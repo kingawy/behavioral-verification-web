@@ -1,9 +1,6 @@
 /*
 Ten plik odpowiada za zarządzanie sesją behawioralną
 oraz okresowe wysyłanie wektorów do backendu.
-
-Na początku wartości cech są testowe.
-Później zastąpimy je prawdziwymi pomiarami.
 */
 
 const BehaviorCollector = {
@@ -217,6 +214,11 @@ const BehaviorCollector = {
         const dwellTimeAverage = this.calculateAverage(this.dwellTimes);
         const flightTimeAverage = this.calculateAverage(this.flightTimes);
 
+        const dwellSamplesCount = this.dwellTimes.length;
+        const flightSamplesCount = this.flightTimes.length;
+        const mouseSamplesCount = this.mouseVelocities.length;
+
+
         const payload = {
             session_id: this.sessionId,
             window_index: nextWindowIndex,
@@ -228,7 +230,12 @@ const BehaviorCollector = {
             mouse_velocity_avg: mouseVelocityAverage,
             click_interval_avg: clickIntervalAverage,
             mouse_distance_avg: mouseDistanceAverage,
-            click_counts: this.clickCounts
+            click_counts: this.clickCounts,
+
+            dwell_samples_count: dwellSamplesCount,
+            flight_samples_count: flightSamplesCount,
+            mouse_samples_count: mouseSamplesCount
+
         };
         try {
             const response = await fetch("/api/behavior/windows",
