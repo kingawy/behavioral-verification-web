@@ -157,82 +157,10 @@ def main():
         )
 
         # -----------------------------------------
-        # 2. INFORMACJE O SESJACH
+        # 2. DŁUGOŚĆ OKIEN
         # -----------------------------------------
 
-        print("\n2. Informacje o sesjach:")
-
-        sessions = connection.execute(
-            """
-            SELECT
-                sessions.session_id,
-                sessions.user_id,
-                sessions.label,
-                sessions.started_at,
-                sessions.ended_at,
-                sessions.duration_ms,
-                COUNT(behavior_windows.id)
-                    AS windows_count
-            FROM sessions
-            LEFT JOIN behavior_windows
-                ON sessions.session_id =
-                   behavior_windows.session_id
-            GROUP BY
-                sessions.session_id,
-                sessions.user_id,
-                sessions.label,
-                sessions.started_at,
-                sessions.ended_at,
-                sessions.duration_ms
-            ORDER BY sessions.started_at
-            """
-        ).fetchall()
-
-        if not sessions:
-            print("  Brak sesji w bazie danych.")
-
-        for session in sessions:
-            duration_ms = session["duration_ms"]
-
-            if duration_ms is None:
-                duration_ms = calculate_duration_ms(
-                    session["started_at"],
-                    session["ended_at"],
-                )
-
-            if duration_ms is None:
-                duration_text = "brak czasu zakończenia"
-            else:
-                duration_text = (
-                    f"{duration_ms / 1000:.1f} s"
-                )
-
-            print(
-                f"\n  Sesja: {session['session_id']}"
-            )
-
-            print(
-                f"    Użytkownik: {session['user_id']}"
-            )
-
-            print(
-                f"    Etykieta: {session['label']}"
-            )
-
-            print(
-                "    Liczba okien: "
-                f"{session['windows_count']}"
-            )
-
-            print(
-                f"    Czas trwania: {duration_text}"
-            )
-
-        # -----------------------------------------
-        # 3. DŁUGOŚĆ OKIEN
-        # -----------------------------------------
-
-        print("\n3. Długość okien:")
+        print("\n2. Długość okien:")
 
         windows = connection.execute(
             """
@@ -293,10 +221,10 @@ def main():
         )
 
         # -----------------------------------------
-        # 4. BRAKUJĄCE WARTOŚCI
+        # 3. BRAKUJĄCE WARTOŚCI
         # -----------------------------------------
 
-        print("\n4. Brakujące wartości NULL:")
+        print("\n3. Brakujące wartości NULL:")
 
         for feature in FEATURES:
             missing_count = connection.execute(
@@ -319,7 +247,7 @@ def main():
             )
 
         # -----------------------------------------
-        # 5. KOMPLETNE WEKTORY
+        # 4. KOMPLETNE WEKTORY
         # -----------------------------------------
 
         conditions = " AND ".join(
@@ -340,7 +268,7 @@ def main():
             windows_count,
         )
 
-        print("\n5. Kompletne wektory:")
+        print("\n4. Kompletne wektory:")
 
         print(
             "  Liczba kompletnych wektorów: "
@@ -349,10 +277,10 @@ def main():
         )
 
         # -----------------------------------------
-        # 6. STATYSTYKI CECH
+        # 5. STATYSTYKI CECH
         # -----------------------------------------
 
-        print("\n6. Statystyki cech behawioralnych:")
+        print("\n5. Statystyki cech behawioralnych:")
 
         for feature in FEATURES:
             statistics = connection.execute(
@@ -380,10 +308,10 @@ def main():
             )
 
         # -----------------------------------------
-        # 7. LICZBA KLIKNIĘĆ
+        # 6. LICZBA KLIKNIĘĆ
         # -----------------------------------------
 
-        print("\n7. Liczba kliknięć:")
+        print("\n6. Liczba kliknięć:")
 
         zero_clicks = connection.execute(
             """
@@ -423,11 +351,11 @@ def main():
         )
 
         # -----------------------------------------
-        # 8. LICZBA PRÓBEK POMIAROWYCH
+        # 7. LICZBA PRÓBEK POMIAROWYCH
         # -----------------------------------------
 
         print(
-            "\n8. Liczba próbek użytych "
+            "\n7. Liczba próbek użytych "
             "do obliczenia średnich:"
         )
 
