@@ -156,23 +156,7 @@
                     <div class="card">
                         <h3>Ostatnie transkacje</h3>
                         <table class="transaction-table">
-                            <tbody>
-                                <tr>
-                                    <td>Wtorek, 14.07.2026</td>
-                                    <td>Stacja Paliw Shell</td>
-                                    <td class="amount-minus">-250,48 PLN</td>
-                                </tr>
-                                <tr>
-                                    <td>Poniedziałek, 13.07.2026</td>
-                                    <td>Anna Nowak</td>
-                                    <td class="amount-plus">+100,00 PLN</td>
-                                </tr>
-                                <tr>
-                                    <td>Piątek, 10.07.2026</td>
-                                    <td>Sklep Spożywczy ABC</td>
-                                    <td class="amount-minus">-75,54 PLN</td>
-                                </tr>
-                            </tbody>
+                            <tbody id="dashboard-transaction-body"></tbody>   
                         </table>
                         <button class="btn-primary" onclick="switchView('history')">Zobacz pełną historię</button>
                     </div>
@@ -252,98 +236,8 @@
                                         <th>Kwota</th>
                                     </tr>
                                 </thead>
-                                <tbody>
-                                    <tr>
-                                        <td>2026-07-14</td>
-                                        <td>Stacja Paliw Shell</td>
-                                        <td>Opłata za paliwo</td>
-                                        <td class="amount-minus">-250,48 PLN</td>
-                                    </tr>
-                                    <tr>
-                                        <td>2026-07-13</td>
-                                        <td>Anna Nowak</td>
-                                        <td>Zwrot za kolację</td>
-                                        <td class="amount-plus">+100,00 PLN</td>
-                                    </tr>
-                                    <tr>
-                                        <td>2026-07-10</td>
-                                        <td>Sklep Spożywczy ABC</td>
-                                        <td>Zakupy spożywcze</td>
-                                        <td class="amount-minus">-75,54 PLN</td>
-                                    </tr>
-                                    <tr>
-                                        <td>2026-07-08</td>
-                                        <td>Restauracja Pizzeria</td>
-                                        <td>Kolacja</td>
-                                        <td class="amount-minus">-219,00 PLN</td>
-                                    </tr>
-                                    <tr>
-                                        <td>2026-07-09</td>
-                                        <td>Przelew przychodzący</td>
-                                        <td>Zwrot</td>
-                                        <td class="amount-plus">+359,99 PLN</td>
-                                    </tr>
-                                    <tr>
-                                        <td>2026-07-07</td>
-                                        <td>Żabka</td>
-                                        <td>Zakupy spożywcze</td>
-                                        <td class="amount-minus">-120,34 PLN</td>
-                                    </tr>
-                                     <tr>
-                                        <td>2026-07-06</td>
-                                        <td>Amazon</td>
-                                        <td>Zakup online</td>
-                                        <td class="amount-minus">-189,90 PLN</td>
-                                    </tr>
-                                    <tr>
-                                        <td>2026-07-05</td>
-                                        <td>Kino City</td>
-                                        <td>Bilet filmowy</td>
-                                        <td class="amount-minus">-42,00 PLN</td>
-                                    </tr>
-                                    <tr>
-                                        <td>2026-07-04</td>
-                                        <td>Zakład Fryzjerski</td>
-                                        <td>Usługa fryzjerska</td>
-                                        <td class="amount-minus">-85,00 PLN</td>
-                                    </tr>
-                                    <tr>
-                                        <td>2026-07-03</td>
-                                        <td>Jan Kowalski</td>
-                                        <td>Wspólny wyjazd</td>
-                                        <td class="amount-plus">+150,00 PLN</td>
-                                    </tr>
-                                    <tr>
-                                        <td>2026-07-02</td>
-                                        <td>Netflix</td>
-                                        <td>Subskrypcja</td>
-                                        <td class="amount-minus">-49,99 PLN</td>
-                                    </tr>
-                                    <tr>
-                                        <td>2026-07-01</td>
-                                        <td>Urząd Miasta</td>
-                                        <td>Opłata administracyjna</td>
-                                        <td class="amount-minus">-120,00 PLN</td>
-                                    </tr>
-                                    <tr>
-                                        <td>2026-06-30</td>
-                                        <td>Firma XYZ</td>
-                                        <td>Wynagrodzenie</td>
-                                        <td class="amount-plus">+5254,23 PLN</td>
-                                    </tr>
-                                    <tr>
-                                        <td>2026-06-29</td>
-                                        <td>PKP Intercity</td>
-                                        <td>Bilet kolejowy</td>
-                                        <td class="amount-minus">-89,50 PLN</td>
-                                    </tr>
-                                    <tr>
-                                        <td>2026-06-28</td>
-                                        <td>Apteka Medica</td>
-                                        <td>Zakup leków</td>
-                                        <td class="amount-minus">-36,20 PLN</td>
-                                    </tr>
-                                </tbody>
+                                <tbody id="transaction-body"></tbody>
+                
                             </table>
                         </div>
                     </div>
@@ -480,6 +374,33 @@
                     </div>
                 </section>
             </main>
+        </div>
+    </div>
+
+    <div id="transaction-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Szczegóły transakcji</h3>
+                <button type="button" class="modal-close" onclick="closeTransactionDetails()">×</button>
+            </div>
+            <div class="transaction-details">
+                <p> <strong>Data:</strong> <span id="transaction-detail-date"></span> </p>
+                <p> <strong>Odbiorca / nadawca:</strong> <span id="transaction-detail-name"></span> </p>
+                <p> <strong>Tytuł:</strong> <span id='transaction-detail-title'></span></p>
+                <p> <strong>Kwota:</strong> <span id="transaction-detail-amount"></span> </p>
+                <p> <strong>Status:</strong> Zrealizowana </p>
+                <p> <strong>Numer referencyjny:</strong> TRX-2026-0714-8921 </p>
+            </div>
+            <hr class="section-divider">
+            <div class="form-group">
+                <label for="transaction-note">Własna notatka do transkacji</label>
+                <input type="text" id="transaction-note" class="input-field" placeholder="Dodaj notatkę...">
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn-secondary" onclick="saveTransactionNote()">Zapisz notatkę</button>
+                <button type="button" class="btn-secondary" onclick="repeatTransaction()">Powtórz przelew</button>
+                <button type="button" class="btn-secondary" onclick="reportTransaction()">Zgłoś problem</button>
+            </div>
         </div>
     </div>
     
