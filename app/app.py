@@ -1,3 +1,7 @@
+import sys
+from pathlib import Path
+sys.path.append(str(Path(__file__).resolve().parent.parent))
+
 import sqlite3
 from flask import Flask, render_template, request, jsonify
 
@@ -8,10 +12,13 @@ from database import (
     save_behavior_window,
 )
 
+from model.predict import BehaviorEvaluator
+
 app = Flask(__name__,
             static_folder='static',
             template_folder='templates')
 
+evaluator = BehaviorEvaluator()  # Inicjalizacja klasy BehaviorEvaluator
 initialize_database()  #tworzy tabele w bazie danych, jeśli nie istnieją podczas uruchamiania aplikacji
 
 @app.route('/')
@@ -60,6 +67,7 @@ def save_window():
     data["flight_samples_count"] = data.get("flight_samples_count", 0)
     data["mouse_samples_count"] = data.get("mouse_samples_count", 0)
     try:
+
         data["dwell_samples_count"] = int(data["dwell_samples_count"])
         data["flight_samples_count"] = int(data["flight_samples_count"])
         data["mouse_samples_count"] = int(data["mouse_samples_count"])
@@ -67,6 +75,9 @@ def save_window():
             data["flight_samples_count"] < 0 or
             data["mouse_samples_count"] < 0):
             return jsonify({"error": "Liczba próbek nie może być ujemna"}), 400
+        loss, decision = evaluator.predict_window(data)  # Wywołanie metody predict_window z klasy BehaviorEvaluator
+        data['reconstruction_loss'] = loss
+        data['analysis_decision'] = decision
         save_behavior_window(data) #jeśli czegoś brakuje nie zapisujemy sesji tylko przekazujemt dane do database.py
     except (TypeError, ValueError):
         return jsonify({"error": "Nieprawidłowy format liczników próbek"}), 400
@@ -75,7 +86,7 @@ def save_window():
     except Exception:
         app.logger.exception("Błąd podczas zapisywania okna.")
         return jsonify({"error": "Nie udało się zapisać okna."}), 500
-    return jsonify({"message": "Okno zapisane pomyślnie"}), 201
+    return jsonify({"message": "Okno zapisane pomyślnie", "reconstruction_loss": loss, "analysis_decision": decision}), 201
 
 @app.patch('/api/sessions/<session_id>') #endpoint do zakończenia sesji użytkownika
 def finish_session(session_id: str):

@@ -2,25 +2,25 @@ const SESSION_ID = 'ses_' + Date.now();
 
 const transactions = [
      {
-        date: '2026-07-30',
+        date: '2026-08-12',
         name: 'Carrefour',
         title: 'Zakupy spożywcze',
         amount: -86.40
     },
     {
-        date: '2026-07-30',
+        date: '2026-08-10',
         name: 'Michał Nowak',
         title: 'Zwrot za bilety',
         amount: 74.00
     },
     {
-        date: '2026-07-29',
+        date: '2026-08-04',
         name: 'Starbucks',
         title: 'Kawiarnia',
         amount: -24.90
     },
     {
-        date: '2026-07-29',
+        date: '2026-08-01',
         name: 'Uber',
         title: 'Przejazd',
         amount: -31.70
@@ -236,7 +236,7 @@ async function showApp() {
            userSpan.innerText = userIndex;
         } 
         try {
-            await BehaviorCollector.start(userIndex, "normal");
+            await BehaviorCollector.start(userIndex, "owner_normal");
             startExperimentSessionTimer();
 
         } catch (error) {
