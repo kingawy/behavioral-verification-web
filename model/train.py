@@ -50,7 +50,7 @@ def train():
     X_scaled = scaler.fit_transform(X)
     cfg = ClassicAutoencoderConfig(input_dim=6, latent_dim=3)
     model = AutoencoderForReconstruction(cfg)
-    optimizer = torch.optim.Adam(model.parameters(), lr=0.001)
+    optimizer = torch.optim.Adam(model.parameters(), lr=0.001)  #lr - szybkość uczenia
     inputs = torch.tensor(X_scaled, dtype=torch.float32)
     model.train()
 
