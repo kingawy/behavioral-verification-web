@@ -43,7 +43,7 @@ def create_session(data: dict[str, Any]) -> None:
             (
                 data["session_id"],
                 data["user_id"],
-                data.get("label", "normal"),  # domyślna wartość "normal" jeśli nie podano etykiety,
+                data.get("label", "owner_normal"),  # domyślna wartość "owner_normal" jeśli nie podano etykiety,
                 data["started_at"],
             ),
         )

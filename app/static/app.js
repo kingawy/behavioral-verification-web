@@ -211,13 +211,14 @@ function renderDashboardTransactions() {
     });
 }
 
-//czas trwania sesji eksperymentalnej (2 minuty = 120 000 ms)
-const EXPERIMENT_SESSION_DURATION_MS = 120000;
+
+//czas trwania sesji eksperymentalnej (1.5 minuty = 90 000 ms)
+const EXPERIMENT_SESSION_DURATION_MS = 90000;
 let experimentSessionTimeoutID = null;
 
 function startExperimentSessionTimer() {
     clearExperimentSessionTimer();
-    experimentSessionTimeoutID = window.setTimeout(async () => { console.log("Sesja została zakończona po 2 minutach."); 
+    experimentSessionTimeoutID = window.setTimeout(async () => { console.log("Sesja została zakończona po 1,5 minuty."); 
     await logout(); 
     }, EXPERIMENT_SESSION_DURATION_MS);
 }
