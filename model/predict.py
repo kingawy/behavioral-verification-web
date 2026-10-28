@@ -8,7 +8,11 @@ from huggingface_hub import snapshot_download
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 SAVE_DIR = PROJECT_DIR / "model" / "saved_model"
 
-repo_dir = snapshot_download(repo_id='amaye15/autoencoder', repo_type='model')
+repo_dir = snapshot_download(
+    repo_id='amaye15/autoencoder', 
+    repo_type='model',
+    allow_patterns=["*.py", "config.json", "*.safentensors"]
+)
 sys.path.append(repo_dir)
 
 from modeling_autoencoder import AutoencoderForReconstruction
@@ -29,10 +33,10 @@ class BehaviorEvaluator:
 
         self.scaler_path = SAVE_DIR / "scaler.pkl"
         self.weights_path = SAVE_DIR / "autoencoder_weights.pt"
-
+ 
         #wstępne progi błędu klasyfikujące stopnień ryzyka
-        self.THRESHOLD_WARNING = 0.50
-        self.THRESHOLD_HIGH_RISK = 1.30
+        self.THRESHOLD_WARNING = 0.45
+        self.THRESHOLD_HIGH_RISK = 0.70
 
         self.is_ready = False
         self.load_model()
@@ -40,7 +44,7 @@ class BehaviorEvaluator:
     def load_model(self):
         """Ładuje model autoenkodera i skalera z pamięci."""
         if not (self.scaler_path.exists() and self.weights_path.exists()):
-            print("Nie znaleziono plików modelu lub skalera. Upewnij się, że model został wytrenowany.")
+            print("Nie znaleziono plików modelu lub skalera. Uruchom najpierw proces treningu.")
             return
 
         self.scaler = joblib.load(self.scaler_path)
@@ -59,17 +63,22 @@ class BehaviorEvaluator:
         for feat in self.features:
             val = data_dict.get(feat)   
 
+            #odrzucanie niepełnych okien
             if val is None or (isinstance(val, float) and np.isnan(val)):
-                return None, 'skipped_incomplete_window'  # pomijamy okna z brakującymi danymi
+                return None, 'skipped_incomplete_window'  
+                
             vector.append(float(val))
 
+        #skalowanie
         vector_scaled = self.scaler.transform([vector])
         inputs = torch.tensor(vector_scaled, dtype=torch.float32)
 
+        #wyznaczanie MSE
         with torch.no_grad():
             outputs = self.model(input_values=inputs, return_dict=True)
             loss = torch.nn.functional.mse_loss(outputs.reconstructed, inputs).item()
 
+        # klasyfikacja na podstawie progów
         if loss < self.THRESHOLD_WARNING:
             decision = "normal"
         elif loss < self.THRESHOLD_HIGH_RISK:

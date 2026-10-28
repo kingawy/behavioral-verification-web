@@ -1,4 +1,4 @@
-# System behawioralnej weryfikacji użytkownika
+# System behawioralnej weryfikacji użytkownika aplikacji webowej
 
 ## Temat pracy
 
