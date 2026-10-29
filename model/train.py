@@ -10,7 +10,7 @@ from sklearn.preprocessing import StandardScaler
 repo_dir = snapshot_download(
     repo_id='amaye15/autoencoder', 
     repo_type='model',
-    allow_patterns=["*.py", "config.json", "*.safentensors"]
+    allow_patterns=["*.py", "config.json", "*.safetensors"]
 )
 sys.path.append(repo_dir)
 
@@ -19,6 +19,7 @@ from template import ClassicAutoencoderConfig
 
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 CSV_PATH = PROJECT_DIR / "data" / "behavior_dataset.csv"
+SCORED_CSV_PATH = PROJECT_DIR / "data" / "behavior_dataset_scored.csv"
 SAVE_DIR = PROJECT_DIR / "model" / "saved_model"
 SAVE_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -39,6 +40,9 @@ def train():
         return
 
     df = pd.read_csv(CSV_PATH)
+
+    torch.manual_seed(42)
+    np.random.seed(42)
 
     #podział na poziomie sesji 
     normal_sessions = df[df['label'] == 'owner_normal']['session_id'].unique()
@@ -105,8 +109,8 @@ def train():
                 mse_losses.append(loss)
 
     df['reconstruction_loss'] = mse_losses
-    df.to_csv(CSV_PATH, index=False)
-    print(f"Zaktualizowano plik CSV z błędami MSE: {CSV_PATH}")
+    df.to_csv(SCORED_CSV_PATH, index=False)
+    print(f"Zapisano dane z błędami MSE: {SCORED_CSV_PATH}")
 
     #podsumowanie 
     print("Podsumowanie błędów MSE:")

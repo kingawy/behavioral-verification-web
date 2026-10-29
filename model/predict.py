@@ -1,4 +1,5 @@
 import sys
+import json
 from pathlib import Path
 import joblib
 import numpy as np
@@ -11,7 +12,7 @@ SAVE_DIR = PROJECT_DIR / "model" / "saved_model"
 repo_dir = snapshot_download(
     repo_id='amaye15/autoencoder', 
     repo_type='model',
-    allow_patterns=["*.py", "config.json", "*.safentensors"]
+    allow_patterns=["*.py", "config.json", "*.safetensors"]
 )
 sys.path.append(repo_dir)
 
@@ -33,18 +34,37 @@ class BehaviorEvaluator:
 
         self.scaler_path = SAVE_DIR / "scaler.pkl"
         self.weights_path = SAVE_DIR / "autoencoder_weights.pt"
+        self.thresholds_path = SAVE_DIR / "thresholds.json"
  
         #wstępne progi błędu klasyfikujące stopnień ryzyka
-        self.THRESHOLD_WARNING = 0.45
-        self.THRESHOLD_HIGH_RISK = 0.70
+        self.THRESHOLD_WARNING = None
+        self.THRESHOLD_HIGH_RISK = None
 
         self.is_ready = False
         self.load_model()
 
     def load_model(self):
         """Ładuje model autoenkodera i skalera z pamięci."""
-        if not (self.scaler_path.exists() and self.weights_path.exists()):
+        if not (self.scaler_path.exists() and self.weights_path.exists() and self.thresholds_path.exists()):
             print("Nie znaleziono plików modelu lub skalera. Uruchom najpierw proces treningu.")
+            return
+
+        try:
+            with open(self.thresholds_path, "r", encoding="utf-8") as f:
+                thresholds = json.load(f)
+
+            warning_threshold = float(thresholds.get("THRESHOLD_WARNING"))
+            high_risk_threshold = float(thresholds.get("THRESHOLD_HIGH_RISK"))
+        except (OSError, json.JSONDecodeError, KeyError, TypeError, ValueError) as error:
+            print(f"Nie udało się wczytać progów: {error}")
+            return
+
+        if (
+            not np.isfinite(warning_threshold) or
+            not np.isfinite(high_risk_threshold) or
+            warning_threshold >= high_risk_threshold
+        ):
+            print("Nieprawidłowe wartości progów w pliku JSON.")
             return
 
         self.scaler = joblib.load(self.scaler_path)
@@ -52,6 +72,9 @@ class BehaviorEvaluator:
         self.model = AutoencoderForReconstruction(cfg)
         self.model.load_state_dict(torch.load(self.weights_path, map_location=torch.device('cpu')))
         self.model.eval()
+
+        self.THRESHOLD_WARNING = warning_threshold
+        self.THRESHOLD_HIGH_RISK = high_risk_threshold
         self.is_ready = True
 
     def predict_window(self, data_dict):
