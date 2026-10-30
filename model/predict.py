@@ -1,3 +1,11 @@
+"""
+Predykcja pojedynczego okna behawioralnego.
+
+Model, scaler i thresholds.json muszą pochodzić z tego samego treningu.
+W tej aplikacji predykcja jest prototypem wykrywania nietypowego zachowania,
+a nie samodzielnym dowodem, że użytkownik jest lub nie jest właścicielem konta.
+"""
+
 import sys
 import json
 from pathlib import Path
@@ -8,19 +16,21 @@ from huggingface_hub import snapshot_download
 
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 SAVE_DIR = PROJECT_DIR / "model" / "saved_model"
+METADATA_PATH = SAVE_DIR / "model_metadata.json"
 
 repo_dir = snapshot_download(
-    repo_id='amaye15/autoencoder', 
-    repo_type='model',
-    allow_patterns=["*.py", "config.json", "*.safetensors"]
+    repo_id="amaye15/autoencoder",
+    repo_type="model",
+    allow_patterns=["*.py", "config.json", "*.safetensors"],
 )
 sys.path.append(repo_dir)
 
 from modeling_autoencoder import AutoencoderForReconstruction
 from template import ClassicAutoencoderConfig
 
+
 class BehaviorEvaluator:
-    """Klasa przetwarzająca wektory behawioralne na żywo."""
+    """Skaluje wektor cech, oblicza błąd rekonstrukcji i zwraca decyzję."""
 
     def __init__(self):
         self.features = [
@@ -35,73 +45,88 @@ class BehaviorEvaluator:
         self.scaler_path = SAVE_DIR / "scaler.pkl"
         self.weights_path = SAVE_DIR / "autoencoder_weights.pt"
         self.thresholds_path = SAVE_DIR / "thresholds.json"
- 
-        #wstępne progi błędu klasyfikujące stopnień ryzyka
+        self.metadata_path = METADATA_PATH
+
         self.THRESHOLD_WARNING = None
         self.THRESHOLD_HIGH_RISK = None
-
         self.is_ready = False
         self.load_model()
 
     def load_model(self):
-        """Ładuje model autoenkodera i skalera z pamięci."""
-        if not (self.scaler_path.exists() and self.weights_path.exists() and self.thresholds_path.exists()):
-            print("Nie znaleziono plików modelu lub skalera. Uruchom najpierw proces treningu.")
+        """Ładuje wyłącznie komplet artefaktów z tego samego eksperymentu."""
+        paths = [
+            self.scaler_path, self.weights_path, self.thresholds_path,
+            self.metadata_path,
+        ]
+        if not all(path.exists() for path in paths):
+            print("Brakuje artefaktów modelu. Uruchom train.py, a następnie calculate_thresholds.py.")
             return
 
         try:
-            with open(self.thresholds_path, "r", encoding="utf-8") as f:
+            with self.metadata_path.open("r", encoding="utf-8") as f:
+                metadata = json.load(f)
+            with self.thresholds_path.open("r", encoding="utf-8") as f:
                 thresholds = json.load(f)
 
-            warning_threshold = float(thresholds.get("THRESHOLD_WARNING"))
-            high_risk_threshold = float(thresholds.get("THRESHOLD_HIGH_RISK"))
+            model_run_id = metadata.get("model_run_id")
+            if not model_run_id or thresholds.get("model_run_id") != model_run_id:
+                raise ValueError("Wagi/model_metadata.json i thresholds.json pochodzą z różnych eksperymentów.")
+
+            warning_threshold = float(thresholds["THRESHOLD_WARNING"])
+            high_risk_threshold = float(thresholds["THRESHOLD_HIGH_RISK"])
+            if (
+                not np.isfinite(warning_threshold)
+                or not np.isfinite(high_risk_threshold)
+                or warning_threshold >= high_risk_threshold
+            ):
+                raise ValueError("Wartości progów są nieprawidłowe.")
+
+            if metadata.get("features") != self.features:
+                raise ValueError("Lista cech w metadanych nie zgadza się z predict.py.")
+
+            self.scaler = joblib.load(self.scaler_path)
+            cfg = ClassicAutoencoderConfig(input_dim=len(self.features), latent_dim=3)
+            self.model = AutoencoderForReconstruction(cfg)
+            self.model.load_state_dict(
+                torch.load(self.weights_path, map_location=torch.device("cpu"))
+            )
+            self.model.eval()
+
+            self.THRESHOLD_WARNING = warning_threshold
+            self.THRESHOLD_HIGH_RISK = high_risk_threshold
+            self.model_run_id = model_run_id
+            self.is_ready = True
+            print(f"Załadowano model eksperymentu: {model_run_id}")
         except (OSError, json.JSONDecodeError, KeyError, TypeError, ValueError) as error:
-            print(f"Nie udało się wczytać progów: {error}")
-            return
-
-        if (
-            not np.isfinite(warning_threshold) or
-            not np.isfinite(high_risk_threshold) or
-            warning_threshold >= high_risk_threshold
-        ):
-            print("Nieprawidłowe wartości progów w pliku JSON.")
-            return
-
-        self.scaler = joblib.load(self.scaler_path)
-        cfg = ClassicAutoencoderConfig(input_dim=6, latent_dim=3)
-        self.model = AutoencoderForReconstruction(cfg)
-        self.model.load_state_dict(torch.load(self.weights_path, map_location=torch.device('cpu')))
-        self.model.eval()
-
-        self.THRESHOLD_WARNING = warning_threshold
-        self.THRESHOLD_HIGH_RISK = high_risk_threshold
-        self.is_ready = True
+            print(f"Nie udało się wczytać spójnego zestawu artefaktów modelu: {error}")
+            self.is_ready = False
 
     def predict_window(self, data_dict):
-        """Metoda dokonująca oceny pojedyńczego okna behawioralnego. Zwraca słownik z wynikami."""
-
+        """Zwraca (MSE, decyzja); niekompletne okna są pomijane."""
         if not self.is_ready:
-            return None, 'model_not_trained'
-        vector =[]
-        for feat in self.features:
-            val = data_dict.get(feat)   
+            return None, "model_not_trained"
 
-            #odrzucanie niepełnych okien
-            if val is None or (isinstance(val, float) and np.isnan(val)):
-                return None, 'skipped_incomplete_window'  
-                
-            vector.append(float(val))
+        vector = []
+        for feature in self.features:
+            value = data_dict.get(feature)
+            if value is None:
+                return None, "skipped_incomplete_window"
+            try:
+                value = float(value)
+            except (TypeError, ValueError):
+                return None, "skipped_incomplete_window"
+            if not np.isfinite(value):
+                return None, "skipped_incomplete_window"
+            vector.append(value)
 
-        #skalowanie
+        # W czasie predykcji scaler jest tylko transformowany, nigdy dopasowywany ponownie.
         vector_scaled = self.scaler.transform([vector])
         inputs = torch.tensor(vector_scaled, dtype=torch.float32)
 
-        #wyznaczanie MSE
         with torch.no_grad():
             outputs = self.model(input_values=inputs, return_dict=True)
             loss = torch.nn.functional.mse_loss(outputs.reconstructed, inputs).item()
 
-        # klasyfikacja na podstawie progów
         if loss < self.THRESHOLD_WARNING:
             decision = "normal"
         elif loss < self.THRESHOLD_HIGH_RISK:
