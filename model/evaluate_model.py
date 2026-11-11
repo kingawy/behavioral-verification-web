@@ -1,5 +1,9 @@
 import pandas as pd
+from pathlib import Path
 from predict import BehaviorEvaluator
+
+PROJECT_DIR = Path(__file__).resolve().parent.parent
+CSV_PATH = PROJECT_DIR / "data" / "behavior_dataset_scored.csv"
 
 evaluator = BehaviorEvaluator()
 
@@ -7,10 +11,10 @@ if not evaluator.is_ready:
     print("Model nie jest gotowy do predykcji.")
     exit()
 
-df = pd.read_csv("../data/behavior_dataset_scored.csv")
+df = pd.read_csv(CSV_PATH)
 
 normal_sessions = df[df['label'] == 'owner_normal']['session_id'].unique()
-validation_sessions = normal_sessions[70:]  # 30% sesji do walidacji
+validation_sessions = normal_sessions[88:]  # 20% sesji do walidacji
 
 df = df[(df["label"] != "owner_normal") | (df["session_id"].isin(validation_sessions))].copy()
 df = df.dropna(subset=evaluator.features).copy()

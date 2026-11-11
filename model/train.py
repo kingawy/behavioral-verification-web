@@ -47,9 +47,9 @@ def train():
     #podział na poziomie sesji 
     normal_sessions = df[df['label'] == 'owner_normal']['session_id'].unique()
 
-    train_sessions = normal_sessions[:70]  # 70% sesji do treningu
+    train_sessions = normal_sessions[:88]  # 80% sesji do treningu
 
-    train_df = df[df['session_id'].isin(train_sessions)].copy()
+    train_df = df[(df['label'] == 'owner_normal') & (df['session_id'].isin(train_sessions))].copy()
     clean_train_df = train_df.dropna(subset=FEATURES).copy()  
 
     print(f"Liczba kompletnych okien w zbiorze treningowym: {len(clean_train_df)}")

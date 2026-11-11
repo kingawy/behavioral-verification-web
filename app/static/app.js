@@ -2,145 +2,145 @@ const SESSION_ID = 'ses_' + Date.now();
 
 const transactions = [
      {
-        date: '2026-10-14',
+        date: '2026-11-07',
         name: 'Carrefour',
         title: 'Zakupy spożywcze',
         amount: -86.40
     },
     {
-        date: '2026-10-13',
+        date: '2026-11-06',
         name: 'Michał Nowak',
         title: 'Zwrot za bilety',
         amount: 74.00
     },
     {
-        date: '2026-10-07',
+        date: '2026-11-06',
         name: 'Starbucks',
         title: 'Kawiarnia',
         amount: -24.90
     },
     {
-        date: '2026-10-06',
+        date: '2026-11-05',
         name: 'Uber',
         title: 'Przejazd',
         amount: -31.70
     },
     {
-        date: '2026-10-04',
+        date: '2026-11-03',
         name: 'Żabka',
         title: 'Zakupy spożywcze',
         amount: -34.90
     },
     {
-        date: '2026-10-03',
+        date: '2026-11-03',
         name: 'Anna Nowak',
         title: 'Zwrot za obiad',
         amount: 85.00
     },
     {
-        date: '2026-10-03',
+        date: '2026-11-03',
         name: 'Biedronka',
         title: 'Zakupy spożywcze',
         amount: -126.43
     },
     {
-        date: '2026-10-01',
+        date: '2026-11-01',
         name: 'Orlen',
         title: 'Paliwo',
         amount: -240.00
     },
     {
-        date: '2026-09-29',
+        date: '2026-10-29',
         name: 'PKP Intercity',
         title: 'Bilet kolejowy',
         amount: -79.00
     },
     {
-        date: '2026-09-27',
+        date: '2026-10-27',
         name: 'Netflix',
         title: 'Subskrypcja',
         amount: -49.99
     },
     {
-        date: '2026-09-26',
+        date: '2026-10-21',
         name: 'Jan Kowalski',
         title: 'Zwrot za zakupy',
         amount: 120.00
     },
     {
-        date: '2026-09-23',
+        date: '2026-10-19',
         name: 'Apteka Medica',
         title: 'Zakup leków',
         amount: -42.60
     },
     {
-        date: '2026-09-21',
+        date: '2026-10-17',
         name: 'Restauracja Pizzeria',
         title: 'Kolacja',
         amount: -98.00
     },
     {
-        date: '2026-09-21',
+        date: '2026-10-16',
         name: 'Allegro',
         title: 'Zakup online',
         amount: -159.90
     },
     {
-        date: '2026-09-20',
+        date: '2026-10-13',
         name: 'Firma XYZ',
         title: 'Wynagrodzenie',
         amount: 5254.23
     },
     {
-        date: '2026-09-19',
+        date: '2026-10-13',
         name: 'Rossmann',
         title: 'Drogeria',
         amount: -64.38
     },
     {
-        date: '2026-09-17',
+        date: '2026-10-12',
         name: 'Uber',
         title: 'Przejazd',
         amount: -28.45
     },
     {
-        date: '2026-09-17',
+        date: '2026-10-09',
         name: 'Lidl',
         title: 'Zakupy spożywcze',
         amount: -110.76
     },
     {
-        date: '2026-09-16',
+        date: '2026-10-08',
         name: 'Kino City',
         title: 'Bilet filmowy',
         amount: -42.00
     },
     {
-        date: '2026-09-15',
+        date: '2026-10-05',
         name: 'Tomasz Wiśniewski',
         title: 'Zwrot za bilety',
         amount: 60.00
     },
     {
-        date: '2026-09-10',
+        date: '2026-10-05',
         name: 'Amazon',
         title: 'Zakup online',
         amount: -189.90
     },
     {
-        date: '2026-09-06',
+        date: '2026-10-03',
         name: 'Urząd Miasta',
         title: 'Opłata administracyjna',
         amount: -120.00
     },
     {
-        date: '2026-09-04',
+        date: '2026-10-01',
         name: 'Firma XYZ',
         title: 'Wynagrodzenie',
         amount: 5100.00
     },
     {
-        date: '2026-09-03',
+        date: '2026-09-29',
         name: 'Apteka Medica',
         title: 'Zakup leków',
         amount: -36.20
@@ -237,7 +237,7 @@ async function showApp() {
            userSpan.innerText = userIndex;
         } 
         try {
-            await BehaviorCollector.start(userIndex, "owner_normal");
+            await BehaviorCollector.start(userIndex, "other_user");
             startExperimentSessionTimer();
 
         } catch (error) {
