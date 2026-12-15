@@ -54,7 +54,7 @@
 
         <div class="content-area">
             <header>
-                <h2 class="welcome-title">Witaj w panelu głównym, <span id="user-index" class="welcome-username"> </span></h2>
+                <h2 class="welcome-title">Witaj, <span id="user-index" class="welcome-username"> </span></h2>
                 <div class="user-info">
                     <button class="btn-logout" onclick="logout()">Wyloguj się</button>
                 </div>
@@ -81,7 +81,7 @@
                             <p><strong>Typ konta:</strong> Konto osobiste Premium</p>
                             <p><strong>Saldo:</strong> 13 543,80 PLN</p>
                             <p><strong>Dostępne środki:</strong> 13 543,80 PLN</p>
-                            <p><strong>Data otwarcia konta:</strong> 15.03.2020
+                            <p><strong>Data otwarcia konta:</strong> 15.03.2020</p>
                             <p><strong>Stan konta:</strong> Aktywne</p>
                             <p><strong>Oprocentowanie:</strong> 1.5% w skali roku</p>
                         </div>
@@ -120,31 +120,31 @@
                             <p class="chart-title">Wydatki w ostatnich miesiącach</p>
                             <div class="bar-chart">
 
-                                <div class="bar-item" tabindex="0" aria-label="Marzec: 2 450,00 PLN wydatków">
+                                <div class="bar-item" tabindex="0" aria-label="Czerwiec: 2 450,00 PLN wydatków">
                                     <span class="bar-tooltip">2 450,00 PLN</span>
                                     <div class="bar" style="height: 55%;"></div>
                                     <span class="bar-label">Czerwiec</span>
                                 </div>
 
-                                <div class="bar-item" tabindex="0" aria-label="Kwiecień: 3 210,45 PLN wydatków">
+                                <div class="bar-item" tabindex="0" aria-label="Lipiec: 3 210,45 PLN wydatków">
                                     <span class="bar-tooltip">3 210,45 PLN</span>
                                     <div class="bar" style="height: 72%;"></div>
                                     <span class="bar-label">Lipiec</span>
                                 </div>
 
-                                <div class="bar-item" tabindex="0" aria-label="Maj: 2 956,67 PLN wydatków">
+                                <div class="bar-item" tabindex="0" aria-label="Sierpień: 2 956,67 PLN wydatków">
                                     <span class="bar-tooltip">2 956,67 PLN</span>
                                     <div class="bar" style="height: 67%;"></div>
                                     <span class="bar-label">Sierpień</span>
                                 </div>
 
-                                <div class="bar-item" tabindex="0" aria-label="Czerwiec: 4 430,12 PLN wydatków">
+                                <div class="bar-item" tabindex="0" aria-label="Wrzesień: 4 430,12 PLN wydatków">
                                     <span class="bar-tooltip">4 430,12 PLN</span>
                                     <div class="bar" style="height: 100%;"></div>
                                     <span class="bar-label">Wrzesień</span>
                                 </div>
 
-                                <div class="bar-item active-bar" tabindex="0" aria-label="Lipiec: 3 150,43 PLN wydatków">
+                                <div class="bar-item active-bar" tabindex="0" aria-label="Październik: 3 150,43 PLN wydatków">
                                     <span class="bar-tooltip">3 150,43 PLN</span>
                                     <div class="bar" style="height: 63%;"></div>
                                     <span class="bar-label">Październik</span>
@@ -154,7 +154,7 @@
                     </div>
 
                     <div class="card">
-                        <h3>Ostatnie transkacje</h3>
+                        <h3>Ostatnie transakcje</h3>
                         <table class="transaction-table">
                             <tbody id="dashboard-transaction-body"></tbody>   
                         </table>
@@ -203,12 +203,13 @@
                         <h3>Historia transakcji</h3>
                         <div class="filter-bar">
                             <input type="text" id='search-input' class="input-field" placeholder="Szukaj odbiorcy lub tytułu..." style="flex: 2;" oninput="filterTransactions()">
-                            <select id="type-filter"class="input-field" style="flex: 1;" onchange="filterTransactions()">
+                            <select id="type-filter" class="input-field" style="flex: 1;" onchange="filterTransactions()">
                                 <option value="all">Wszystkie transakcje</option>
                                 <option value="received">Otrzymane</option>
                                 <option value="sent">Wysłane</option>
                             </select>
                             <select id="period-filter" class="input-field" style="flex: 1;" onchange="togglePeriodFilter(this.value); filterTransactions();">
+                                <option value="all" selected>Cały okres</option>
                                 <option value="current-month">Obecny miesiąc</option>
                                 <option value="previous-month">Poprzedni miesiąc</option>
                                 <option value="last-14-days">Ostatnie 14 dni</option>
@@ -336,7 +337,7 @@
                                     Limit dzienny przelewów: 
                                     <strong id="daily-transfer-value">5 000 PLN</strong>
                                 </label>
-                                <input type="range" id="daily-transfer-limit" min="500" max="20000" step="100" value="5000" class="range-slider"oninput="updateLimitValue('daily-transfer-limit', 'daily-transfer-value')">
+                                <input type="range" id="daily-transfer-limit" min="500" max="20000" step="100" value="5000" class="range-slider" oninput="updateLimitValue('daily-transfer-limit', 'daily-transfer-value')">
                             </div>
                             <div class="limit-item">
                                 <label for="single-transfer-limit">
@@ -393,7 +394,7 @@
             </div>
             <hr class="section-divider">
             <div class="form-group">
-                <label for="transaction-note">Własna notatka do transkacji</label>
+                <label for="transaction-note">Własna notatka do transakcji</label>
                 <input type="text" id="transaction-note" class="input-field" placeholder="Dodaj notatkę...">
             </div>
             <div class="modal-actions">

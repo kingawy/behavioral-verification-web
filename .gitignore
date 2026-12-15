@@ -1,15 +1,16 @@
-# lokalna baza SQLite 
+# Lokalna baza SQLite i wygenerowane pliki
 data/*.db
 data/*.db-shm
 data/*.db-wal
 data/*.csv
+data/*.png
 
+# Środowisko
 .env
 __pycache__/
 *.pyc
-
 venv/
 .venv/
 
-#pliki edytora
+# Pliki edytora
 .vscode/

@@ -1,29 +1,27 @@
-# obsługuje bazę, miejsce odpowiedzialne za komunikację z SQLite
-
-from pathlib import Path #bezpieczne budowanie ścieżek do plików
+from pathlib import Path 
 import sqlite3 
-from typing import Any #pozwala opisać słownik z dowolnymi typami wartości
+from typing import Any 
 
 APP_DIR = Path(__file__).resolve().parent 
-PROJECT_DIR = APP_DIR.parent #ścieżka do folderu projektu
-DATABASE_PATH = PROJECT_DIR / "data" / "behavioral_data.db" #ścieżka do bazy danych
-SCHEMA_PATCH = APP_DIR / "schema.sql" #ścieżka do pliku ze schematem bazy danych
+PROJECT_DIR = APP_DIR.parent 
+DATABASE_PATH = PROJECT_DIR / "data" / "behavioral_data.db" 
+SCHEMA_PATH = APP_DIR / "schema.sql" 
 
 def get_connection() -> sqlite3.Connection:
     """Tworzy i zwraca połączenie z bazą SQLite"""
 
-    DATABASE_PATH.parent.mkdir(parents=True, exist_ok=True,)
-    connection = sqlite3.connect(DATABASE_PATH) #łączy się z bazą danych, jeśli nie istnieje, to ją tworzy
-    connection.row_factory = sqlite3.Row #pozwala na dostęp do kolumn po nazwach
+    DATABASE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    connection = sqlite3.connect(DATABASE_PATH) 
+    connection.row_factory = sqlite3.Row 
     connection.execute("PRAGMA foreign_keys = ON") #włącza obsługę kluczy obcych
     return connection
 
 def initialize_database() -> None:
     """Tworzy tabele w bazie danych, jeśli nie istnieją"""
 
-    schema = SCHEMA_PATCH.read_text(encoding="utf-8") 
+    schema = SCHEMA_PATH.read_text(encoding="utf-8") 
     with get_connection() as connection:
-        connection.executescript(schema) #wykonuje skrypt SQL, który tworzy tabele w bazie danych
+        connection.executescript(schema) 
 
 def create_session(data: dict[str, Any]) -> None:
     """ Zapisuje rozpoczęcie nowej sesji użytkownika.
@@ -43,14 +41,14 @@ def create_session(data: dict[str, Any]) -> None:
             (
                 data["session_id"],
                 data["user_id"],
-                data.get("label", "owner_normal"),  # domyślna wartość "owner_normal" jeśli nie podano etykiety,
+                data.get("label", "owner_normal"),  
                 data["started_at"],
             ),
         )
 
 def save_behavior_window(data: dict[str, Any]) -> None:
     """ Zapisuje jeden wektor cech behawioralnych.
-    Jeden rekord to jedno okno casowe, np. 15 sekund aktywności użytkownika."""
+    Jeden rekord to jedno okno czasowe, np. 15 sekund aktywności użytkownika."""
 
     with get_connection() as connection:
         connection.execute(
@@ -80,14 +78,13 @@ def save_behavior_window(data: dict[str, Any]) -> None:
                 data["window_started_at"],
                 data["window_ended_at"],
 
-                #get zwraca None jeśli nie ma wartości (NULL)
                 data.get("dwell_time_avg"),
                 data.get("flight_time_avg"),
                 data.get("mouse_velocity_avg"),
                 data.get("click_interval_avg"),
                 data.get("mouse_distance_avg"),
 
-                data.get("click_counts", 0), #jeśli nie ma wartości, to zapisuje 0
+                data.get("click_counts", 0), 
                 data.get("dwell_samples_count", 0),
                 data.get("flight_samples_count", 0),
                 data.get("mouse_samples_count", 0),
