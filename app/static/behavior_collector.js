@@ -1,8 +1,3 @@
-/*
-Ten plik odpowiada za zarządzanie sesją behawioralną
-oraz okresowe wysyłanie wektorów do backendu.
-*/
-
 const BehaviorCollector = {
     sessionId: null,
     userId: null,
@@ -10,24 +5,23 @@ const BehaviorCollector = {
     sessionStartedAt: null,
     windowStartedAt: null,
     windowIndex: 0,
-    intervalId: null, // identyfikator timera tworzonego przez setInterval
+    intervalId: null,
     windowDurationMs: 15000,
-    minimumFinalWindowDurationMs: 10000, // minimalny czas trwania ostatniego okna, aby nie wysyłać zbyt krótkiego okna
-    isFlushing: false, //zabezpieczenie przed jednoczesnym wysyłaniem dwóch okien
+    minimumFinalWindowDurationMs: 10000,
+    isFlushing: false,
 
-    clickTimestamps: [], // tablica przechowująca znaczniki czasu kliknięć
-    clickCounts: 0, // liczba kliknięć w bieżącym oknie
-    mouseDistances: [], // tablica przechowująca dystanse między kolejnymi pozycjami kursora
-    mouseVelocities: [], // tablica przechowująca prędkości kursora między kolejnymi pozycjami
-    previousMousePoint: null, // poprzednia pozycja kursora, przechowuje x, y i timestamp
-    lastMouseSampleTime: null, // czas ostatniego próbkowania pozycji kursora. pomaga ogrniczyć częstotliowść pomiarów
-    mouseSampleIntervalMs: 50, // 50ms czyli max 20 pomiarów na sekundę
-    keyDownTimes : new Map(), // przechowuje czas naciśnięcia klawisza dla każdego klawisza
-    dwellTimes : [], // przechowuje czasy przetrzymania klawiszy
-    flightTimes : [], // przechowuje czasy między puszczeniem jednego klawisza a naciśnięciem kolejnego
-    previousKeyUpTime : null, // przechowuje czas puszczenia poprzedniego klawisza
+    clickTimestamps: [],
+    clickCounts: 0,
+    mouseDistances: [],
+    mouseVelocities: [],
+    previousMousePoint: null,
+    lastMouseSampleTime: null,
+    mouseSampleIntervalMs: 50,
+    keyDownTimes: new Map(),
+    dwellTimes: [],
+    flightTimes: [],
+    previousKeyUpTime: null,
 
-    // rozpoczyna zbieranie danych po zalogowaniu użytkownika
     async start(userId, label = "normal") {
         if (this.sessionId !== null) {
             console.warn("Sesja już trwa. Nie można rozpocząć nowej sesji.");
@@ -37,7 +31,7 @@ const BehaviorCollector = {
         this.label = label;
         this.sessionId = `ses_${Date.now()}`;
         this.sessionStartedAt = Date.now();
-        this.windowStartedAt = this.sessionStartedAt; // pierwsze okno zaczyna się w momencie rozpoczęcia sesji
+        this.windowStartedAt = this.sessionStartedAt;
         this.windowIndex = 0;
 
         this.clickTimestamps = [];
@@ -50,7 +44,6 @@ const BehaviorCollector = {
         this.dwellTimes = [];
         this.flightTimes = [];
         this.previousKeyUpTime = null;
-
 
         try {
             await this.sendSessionStart();
@@ -74,7 +67,6 @@ const BehaviorCollector = {
         }
     },
 
-    // wysyła dane do nowej sesji flask api
     async sendSessionStart() {
         const response = await fetch("/api/sessions", {
             method: "POST",
@@ -96,7 +88,6 @@ const BehaviorCollector = {
         return response.json();
     },
 
-    // obsługuje kliknięcia użytkownika (zapisuje tylko czas kliknięcia)
     handleClick() {
         if (!BehaviorCollector.sessionId) {
             return;
@@ -105,12 +96,11 @@ const BehaviorCollector = {
         BehaviorCollector.clickCounts += 1;
     },
 
-    // ruch kursora i oblicza dystans i predkosc kursora między kolejnymi pozycjami. Zapisuje tylko co 50ms
     handleMouseMove(event) {
         if (!BehaviorCollector.sessionId) {
             return;
         }
-        const currentTime = performance.now(); // używamy performance.now() dla większej precyzji
+        const currentTime = performance.now(); 
         if (BehaviorCollector.lastMouseSampleTime !== null && currentTime - BehaviorCollector.lastMouseSampleTime < BehaviorCollector.mouseSampleIntervalMs) {
             return;
         }
@@ -122,12 +112,12 @@ const BehaviorCollector = {
         }
         const previousPoint = BehaviorCollector.previousMousePoint;
         const deltaX = currentPoint.x - previousPoint.x;
-        const deltaY = currentPoint.y - previousPoint.y; //różnice współrzędnych 
-        const distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY); // obliczamy dystans euklidesowy
-        const deltaTime = currentPoint.time - previousPoint.time; // różnica czasu pomiędzy punktami
+        const deltaY = currentPoint.y - previousPoint.y; 
+        const distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY); 
+        const deltaTime = currentPoint.time - previousPoint.time; 
         if (deltaTime > 0) {
-            const deltaTimeSeconds = deltaTime / 1000; // konwertujemy milisekundy na sekundy
-            const velocity = distance / deltaTimeSeconds; // prędkość = dystans / czas
+            const deltaTimeSeconds = deltaTime / 1000; 
+            const velocity = distance / deltaTimeSeconds; 
             BehaviorCollector.mouseDistances.push(distance);
             BehaviorCollector.mouseVelocities.push(velocity);
         }
@@ -136,21 +126,14 @@ const BehaviorCollector = {
 
     },
 
-    // obsługuje naciśnięcia klawiszy (zapisuje czas naciśnięcia i oblicza czasy przetrzymania i przelotu)
+    
     handleKeyDown(event) {
-        if (!BehaviorCollector.sessionId) {
-            return;
-        }
-        if (event.repeat) {
-            return; // ignorujemy powtarzające się zdarzenia keydown, przy długim ptrzymaniu klawisza
-        }
+        if (!BehaviorCollector.sessionId || event.repeat) return;
         const currentTime = performance.now();
         if (BehaviorCollector.previousKeyUpTime !== null) {
-            const flightTime = currentTime - BehaviorCollector.previousKeyUpTime; //jeśli wcześniej wystąpiło puszczenie klawisza, obliczamy czas przelotu
-            if (flightTime >= 0 && flightTime <= 5000) //limit 5000ms odrzuca bardzo dlugie przerwy które oznaczają bardziej brak aktywności
-                {
-                    BehaviorCollector.flightTimes.push(flightTime);
-                }
+            const flightTime = currentTime - BehaviorCollector.previousKeyUpTime; 
+            if (flightTime >= 0 && flightTime <= 5000) // odrzuca bardzo długie przerwy
+                 BehaviorCollector.flightTimes.push(flightTime);
         }
         BehaviorCollector.keyDownTimes.set(event.code, currentTime);
     },
@@ -163,17 +146,16 @@ const BehaviorCollector = {
         const keyDownTime = BehaviorCollector.keyDownTimes.get(event.code);
         if (keyDownTime !== undefined) {
             const dwellTime = currentTime - keyDownTime;
-            if (dwellTime >= 0 && dwellTime <= 2000) //limit 2000ms odrzuca bardzo dlugie przetrzymania które oznaczają bardziej brak aktywności
+            if (dwellTime >= 0 && dwellTime <= 2000) 
             {
                 BehaviorCollector.dwellTimes.push(dwellTime);
             }
-            BehaviorCollector.keyDownTimes.delete(event.code); //usuwamy klawisz z mapy ponieważ został puszczony
+            BehaviorCollector.keyDownTimes.delete(event.code); 
         }
-        BehaviorCollector.previousKeyUpTime = currentTime; //aktualizujemy czas puszczenia klawisza, aby móc obliczyć czas przelotu dla następnego klawisza
+        BehaviorCollector.previousKeyUpTime = currentTime; 
     },
                 
-
-    //funkcja pomocnicza liczy średnią z tablicy liczb 
+ 
     calculateAverage(values) {
         if (values.length === 0) {
             return null;
@@ -182,7 +164,6 @@ const BehaviorCollector = {
         return sum / values.length;
     },
 
-    //funkcja oblicza średni czas między kliknięciami (minimum 2 kliknięcia)
     calculateClickIntervalAverage() {
         if (this.clickTimestamps.length < 2) {
             return null;
@@ -195,7 +176,6 @@ const BehaviorCollector = {
         return this.calculateAverage(intervals);
     },
 
-    // kończy aktualne okno czasowe i wysyła wektor do bazy
     async flushWindow() {
         if (!this.sessionId) {
             return;
@@ -271,7 +251,6 @@ const BehaviorCollector = {
         }
     },
 
-    // kończy zbieranie po wylogowaniu użytkownika
     async stop() {
         if (!this.sessionId) {
             return;
@@ -286,11 +265,11 @@ const BehaviorCollector = {
         document.removeEventListener('keyup', this.handleKeyUp);
 
         while (this.isFlushing) {
-            await new Promise(resolve => {window.setTimeout(resolve, 100);}); // czekamy aż zakończy się wysyłanie okna
+            await new Promise(resolve => {window.setTimeout(resolve, 100);}); 
         }
-        const finalWindowDuration = Date.now() - this.windowStartedAt; // obliczamy czas trwania ostatniego okna
+        const finalWindowDuration = Date.now() - this.windowStartedAt; 
         if (finalWindowDuration >= this.minimumFinalWindowDurationMs) {
-            await this.flushWindow(); // wysyłamy ostatnie okno tylko jeśli trwało wystarczająco długo
+            await this.flushWindow(); // przesłanie okna końcowego (>= 10 s)
         } else {
             console.log("Ostatnie okno było zbyt krótkie i nie zostanie wysłane.");
         }
@@ -318,11 +297,10 @@ const BehaviorCollector = {
         } catch (error) {
             console.error("Nie udało się zakończyć sesji:", error);
         } finally {
-            this.resetState(); // resetujemy stan niezależnie od wyniku zakończenia sesji
+            this.resetState();
         }
     },
-
-    //przywraca początkowy stan obiektu 
+ 
     resetState() {
         if (this.intervalId !== null) {
             window.clearInterval(this.intervalId);
@@ -351,7 +329,5 @@ const BehaviorCollector = {
         this.dwellTimes = [];
         this.flightTimes = [];
         this.previousKeyUpTime = null;
-    }
-
-    
+    }    
 };

@@ -1,6 +1,0 @@
-torch
-scikit-learn
-pandas
-joblib
-numpy
-huggingface_hub

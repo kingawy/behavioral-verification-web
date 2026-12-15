@@ -1,8 +1,8 @@
+import sqlite3
 import sys
 from pathlib import Path
 sys.path.append(str(Path(__file__).resolve().parent.parent))
 
-import sqlite3
 from flask import Flask, render_template, request, jsonify
 
 from database import (
@@ -18,15 +18,15 @@ app = Flask(__name__,
             static_folder='static',
             template_folder='templates')
 
-evaluator = BehaviorEvaluator()  # Inicjalizacja klasy BehaviorEvaluator
-initialize_database()  #tworzy tabele w bazie danych, jeśli nie istnieją podczas uruchamiania aplikacji
+evaluator = BehaviorEvaluator()  
+initialize_database()  
 
 @app.route('/')
 def index():
     return render_template('index.html')
 
 
-@app.post('/api/sessions') #endpoint do rozpoczęcia sesji użytkownika
+@app.post('/api/sessions') 
 def start_session():
     data = request.get_json(silent=True)
     if not data:
@@ -38,16 +38,16 @@ def start_session():
     if missing_fields:
         return jsonify({"error": f"Brakujące pola: {', '.join(missing_fields)}"}), 400
     try:
-        create_session(data) #jeśli czegoś brakuje nie zapisujemy sesji tylko przekazujemt dane do database.py
+        create_session(data) 
     except sqlite3.IntegrityError:
         return jsonify({"error": "Sesja o podanym ID już istnieje"}), 400
     except Exception:
         app.logger.exception("Błąd podczas tworzenia sesji"
         )
-        return jsonify({"error": "Nie udało się utowrzyć sesji"}), 500
+        return jsonify({"error": "Nie udało się utworzyć sesji"}), 500
     return jsonify({"message": "Sesja rozpoczęta pomyślnie"}), 201
 
-@app.post('/api/behavior/windows') #endpoint do zapisywania wektorów cech behawioralnych
+@app.post('/api/behavior/windows') 
 def save_window():
     data = request.get_json(silent=True)
     if not data:
@@ -75,10 +75,10 @@ def save_window():
             data["flight_samples_count"] < 0 or
             data["mouse_samples_count"] < 0):
             return jsonify({"error": "Liczba próbek nie może być ujemna"}), 400
-        loss, decision = evaluator.predict_window(data)  # Wywołanie metody predict_window z klasy BehaviorEvaluator
+        loss, decision = evaluator.predict_window(data)  
         data['reconstruction_loss'] = loss
         data['analysis_decision'] = decision
-        save_behavior_window(data) #jeśli czegoś brakuje nie zapisujemy sesji tylko przekazujemt dane do database.py
+        save_behavior_window(data) 
     except (TypeError, ValueError):
         return jsonify({"error": "Nieprawidłowy format liczników próbek"}), 400
     except sqlite3.IntegrityError:
@@ -88,7 +88,7 @@ def save_window():
         return jsonify({"error": "Nie udało się zapisać okna."}), 500
     return jsonify({"message": "Okno zapisane pomyślnie", "reconstruction_loss": loss, "analysis_decision": decision}), 201
 
-@app.patch('/api/sessions/<session_id>') #endpoint do zakończenia sesji użytkownika
+@app.patch('/api/sessions/<session_id>') 
 def finish_session(session_id: str):
 
     data = request.get_json(silent=True)

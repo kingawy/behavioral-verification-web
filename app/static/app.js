@@ -1,5 +1,3 @@
-const SESSION_ID = 'ses_' + Date.now();
-
 const transactions = [
      {
         date: '2026-11-07',
@@ -211,14 +209,12 @@ function renderDashboardTransactions() {
     });
 }
 
-
-//czas trwania sesji eksperymentalnej (1.5 minuty = 90 000 ms)
 const EXPERIMENT_SESSION_DURATION_MS = 90000;
 let experimentSessionTimeoutID = null;
 
 function startExperimentSessionTimer() {
     clearExperimentSessionTimer();
-    experimentSessionTimeoutID = window.setTimeout(async () => { console.log("Sesja została zakończona po 1,5 minuty."); 
+    experimentSessionTimeoutID = window.setTimeout(async () => { console.log("Sesja została zakończona po 90 sekundach."); 
     await logout(); 
     }, EXPERIMENT_SESSION_DURATION_MS);
 }
@@ -237,7 +233,7 @@ async function showApp() {
            userSpan.innerText = userIndex;
         } 
         try {
-            await BehaviorCollector.start(userIndex, "other_user");
+            await BehaviorCollector.start(userIndex, "owner_test");
             startExperimentSessionTimer();
 
         } catch (error) {
@@ -387,7 +383,6 @@ async function showApp() {
     }
 
     async function logout() {
-        //zapisujemy i kończymy sesję w bazie
         clearExperimentSessionTimer();
         try {
             await BehaviorCollector.stop();
