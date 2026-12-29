@@ -41,16 +41,35 @@ W warstwie serwerowej kompletne wektory 6 cech są standaryzowane i oceniane w c
 │   │   └── style.css              # Style interfejsu aplikacji SecureBank
 │   └── templates/
 │       └── index.html             # Widoki aplikacji webowej
+├── analysis/
+│   ├── check_curve.py             # Krzywa uczenia dla 500 epok (tryb eval)
+│   ├── evaluate_results.py        # Korelacje, bootstrap, ROC/AUC/EER, test U, reguły sesyjne
+│   ├── check_min_samples.py       # Analiza progu minimalnej liczby zdarzeń klawiaturowych
+│   └── compare_models.py          # Porównanie z One-Class SVM, Isolation Forest i odl. Mahalanobisa
 ├── data/
 │   └── .gitkeep                   # Katalog na lokalną bazę behavioral_data.db oraz pliki CSV
 ├── model/
 │   ├── train.py                   # Standaryzacja (80% sesji) i trening autoenkodera (100 epok)
 │   ├── calculate_thresholds.py    # Kalibracja progów decyzyjnych P95 i P99 na walidacji (20%)
 │   ├── predict.py                 # Klasa BehaviorEvaluator używana podczas oceny na żywo
-│   ├── check_curve.py             # Skrypt kontrolny krzywej uczenia dla 500 epok
 │   └── saved_model/
 │       ├── autoencoder_weights.pt # Zamrożone wagi wytrenowanego modelu
 │       ├── scaler.pkl             # Dopasowany obiekt StandardScaler
 │       └── thresholds.json        # Skalibrowane progi błędu MSE (tau_1, tau_2)
+├── LICENSE                        # Licencja MIT oraz informacja o Apache-2.0 (amaye15/autoencoder)
 ├── requirements.txt               # Lista wymaganych bibliotek Pythona
 └── README.md
+```
+
+## Uruchomienie lokalne
+
+```bash
+pip install -r requirements.txt
+python app/app.py
+```
+
+Po uruchomieniu aplikacja jest dostępna pod adresem `[http://127.0.0.1:5000](http://127.0.0.1:5000)`. Ze względów prywatności lokalna baza danych (`data/behavioral_data.db`) oraz pliki CSV nie są udostępniane w repozytorium.
+
+## Licencja
+
+Kod źródłowy prototypu udostępniono na licencji MIT (szczegóły w pliku `LICENSE`). Szkielet architektury autoenkodera pobierany jest z repozytorium `amaye15/autoencoder` (rewizja `0fa67db3688eba6a331057498a08ab90d3762f3f`) na licencji Apache-2.0, bez gotowych wag.

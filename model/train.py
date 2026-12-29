@@ -10,6 +10,7 @@ from sklearn.preprocessing import StandardScaler
 repo_dir = snapshot_download(
     repo_id='amaye15/autoencoder', 
     repo_type='model',
+    revision="0fa67db3688eba6a331057498a08ab90d3762f3f",
     allow_patterns=["*.py", "config.json"],
 )
 sys.path.append(repo_dir)
